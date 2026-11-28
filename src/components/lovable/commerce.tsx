@@ -63,6 +63,7 @@ export function SourceCommerce({
   }, []);
   const ar = locale === 'ar';
   const [notice, setNotice] = useState('');
+  const canBuildBasket = !review && (available || (quote && catalogVisible));
   const storeHref = (category: string, after = '') =>
     destination('catalog', locale, '', initialQuery, category, after);
   const add = (p: CatalogProduct) => {
@@ -78,7 +79,7 @@ export function SourceCommerce({
     }
   };
   const addButton = (p: CatalogProduct) => (
-    <Button variant="transport" disabled={!available} onClick={() => add(p)}>
+    <Button variant="transport" onClick={() => add(p)}>
       <ShoppingCart size={16} />
       {ar ? 'أضف إلى السلة' : 'Add to cart'}
     </Button>
@@ -115,14 +116,10 @@ export function SourceCommerce({
   let body: ReactNode;
   if (children) body = children;
   else if (view === 'cart' || view === 'checkout')
-    body = browsingOnly ? (
-      <section className="cm-container launch-cart">
-        <h1>{ar ? 'طلبات عروض الأسعار' : 'Quote requests'}</h1>
-        <p>{closedMessage}</p>
-        <Link href={'/' + locale}>{ar ? 'تصفح المنتجات' : 'Browse products'}</Link>
-      </section>
-    ) : (
-      <GuestCheckout locale={locale} available={available} quote={quote} />
+    body = (
+      <GuestCheckout locale={locale} available={available} quote={quote}>
+        {browsingOnly && <p role="status">{closedMessage}</p>}
+      </GuestCheckout>
     );
   else if (view === 'product')
     body = detail ? (
@@ -184,7 +181,7 @@ export function SourceCommerce({
                 </p>
               </>
             )}
-            {!review && !browsingOnly && addButton(detail)}
+            {canBuildBasket && addButton(detail)}
             <p>{delivery}</p>
           </div>
         </div>
@@ -393,7 +390,7 @@ export function SourceCommerce({
                                   : 'View product'}
                             </Link>
                           )}
-                          {!review && !browsingOnly && (
+                          {canBuildBasket && (
                             <div className="cm-product-controls">{addButton(p)}</div>
                           )}
                         </article>

@@ -115,7 +115,7 @@ it.each(['ar', 'en'] as const)('displays approved products in %s with intake clo
     expect(html).toContain(
       locale === 'ar' ? 'استقبال طلبات عروض الأسعار مغلق' : 'Quote requests are currently closed',
     );
-    expect(html).not.toContain(locale === 'ar' ? 'أضف إلى السلة' : 'Add to cart');
+    expect(html).toContain(locale === 'ar' ? 'أضف إلى السلة' : 'Add to cart');
   }
   expect(render('home')).toContain('/' + locale + '/store/products/' + product.slug);
   const cart = render('cart');

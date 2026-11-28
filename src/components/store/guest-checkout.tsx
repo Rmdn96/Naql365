@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   useGuestBasket,
@@ -16,10 +16,12 @@ export function GuestCheckout({
   locale,
   available,
   quote = false,
+  children,
 }: {
   locale: Locale;
   available: boolean;
   quote?: boolean;
+  children?: ReactNode;
 }) {
   const ar = locale === 'ar';
   const { lines, pending: pendingRequest } = useGuestBasket();
@@ -118,6 +120,7 @@ export function GuestCheckout({
       <h1>
         {quote ? quoteCopy.ui.quote[locale] : ar ? 'السلة وإتمام الطلب' : 'Cart and checkout'}
       </h1>
+      {children}
       {reference ? (
         <section role="status">
           <h2>{quote ? quoteCopy.ui.success[locale] : ar ? 'تم استلام طلبك' : 'Order received'}</h2>

@@ -27,12 +27,13 @@ export function Header({
           <BrandLink href={`/${locale}`} locale={locale} label={dictionary(locale).brand} />
           <StoreSearch locale={locale} />
           <div className="launch-header-tools">
+            <CartLink locale={locale} />
             <LocaleLink locale={locale} label={ar ? 'English' : 'العربية'} />
             <ThemeControl locale={locale} initialMode={themeMode} />
           </div>
           <nav className="launch-main-nav" aria-label={ar ? 'التنقل الرئيسي' : 'Main navigation'}>
             <Link href={`/${locale}`}>{ar ? 'الرئيسية' : 'Home'}</Link>
-            <CartLink locale={locale} />
+            <Link href={`/${locale}#store-products`}>{ar ? 'المتجر' : 'Shop'}</Link>
             <Link href={`/${locale}/request`} aria-label={ar ? 'طلب نقل' : 'Request transport'}>
               {ar ? 'طلب نقل' : 'Transport'}
             </Link>

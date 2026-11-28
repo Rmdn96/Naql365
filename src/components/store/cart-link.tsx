@@ -8,9 +8,9 @@ export function CartLink({ locale }: { locale: 'ar' | 'en' }) {
   return (
     <Link href={'/' + locale + '/store/cart'} className="commerce-cart" prefetch={false}>
       <ShoppingCart size={19} aria-hidden="true" />
-      {locale === 'ar' ? 'السلة' : 'Cart'}{' '}
+      <span className="sr-only">{locale === 'ar' ? 'السلة' : 'Cart'}</span>
       <span aria-live="polite" className="commerce-cart-badge">
-        {quantity}
+        <bdi>{quantity}</bdi>
       </span>
     </Link>
   );
