@@ -8,6 +8,9 @@ import {
   finishGuestOrder,
   releaseGuestOrder,
 } from './guest-basket';
+import { useHydrated } from '@/components/ui/use-hydrated';
+import { EnquiryPrivacyNotice } from '@/components/requests/enquiry-notice';
+import type { EnquiryNotice } from '@/domain/requests/enquiry';
 import type { Locale } from '@/i18n/config';
 import { quoteCopy } from '@/i18n/commercial-quote';
 import { storeMoney } from '@/i18n/store';
@@ -17,13 +20,17 @@ export function GuestCheckout({
   available,
   quote = false,
   children,
+  notice = null,
 }: {
   locale: Locale;
   available: boolean;
   quote?: boolean;
   children?: ReactNode;
+  notice?: EnquiryNotice | null;
 }) {
   const ar = locale === 'ar';
+  const hydrated = useHydrated();
+  const canSubmit = available && (!quote || notice !== null);
   const { lines, pending: pendingRequest } = useGuestBasket();
   const modeMatches = lines.every((line) =>
     quote ? line.unitMinor === null && line.sku && line.revision : line.unitMinor !== null,
@@ -34,10 +41,12 @@ export function GuestCheckout({
   const [reference, setReference] = useState('');
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (sending.current || !available || !modeMatches) return;
+    if (sending.current || !canSubmit || !modeMatches) return;
     const form = new FormData(e.currentTarget);
     if (!String(form.get('notes') ?? '').trim()) form.delete('notes');
     const fields = Object.fromEntries(form);
+    const receipt =
+      quote && notice ? { notice_version: notice.version, consent: form.has('consent') } : {};
     sending.current = true;
     setBusy(true);
     setError('');
@@ -48,6 +57,7 @@ export function GuestCheckout({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...fields,
+          ...receipt,
           request_id: requestId,
           items: items.map((line) =>
             quote
@@ -231,17 +241,23 @@ export function GuestCheckout({
                     : 'Delivery in Cairo and Giza. We will confirm the delivery fee and final total with you before preparing your order or requesting a transfer.'}
                 </p>
               </section>
-              {available && modeMatches ? (
-                <form id="guest-checkout" onSubmit={submit}>
-                  <fieldset disabled={busy}>
+              {canSubmit && modeMatches ? (
+                <form id="guest-checkout" method="post" onSubmit={submit}>
+                  <fieldset disabled={!hydrated || busy}>
                     <legend>{ar ? 'بيانات التوصيل' : 'Delivery details'}</legend>
                     <label>
-                      {ar ? 'الاسم الكامل' : 'Full name'}
+                      {quote
+                        ? ar
+                          ? 'الاسم الأول'
+                          : 'First name'
+                        : ar
+                          ? 'الاسم الكامل'
+                          : 'Full name'}
                       <input
                         name="full_name"
-                        autoComplete="name"
-                        minLength={2}
-                        maxLength={100}
+                        autoComplete={quote ? 'given-name' : 'name'}
+                        minLength={quote ? 1 : 2}
+                        maxLength={quote ? 80 : 100}
                         required
                       />
                     </label>
@@ -277,16 +293,18 @@ export function GuestCheckout({
                         maxLength={80}
                       />
                     </label>
-                    <label>
-                      {ar ? 'العنوان التفصيلي' : 'Street address'}
-                      <textarea
-                        name="address"
-                        autoComplete="street-address"
-                        required
-                        minLength={3}
-                        maxLength={500}
-                      />
-                    </label>
+                    {!quote && (
+                      <label>
+                        {ar ? 'العنوان التفصيلي' : 'Street address'}
+                        <textarea
+                          name="address"
+                          autoComplete="street-address"
+                          required
+                          minLength={3}
+                          maxLength={500}
+                        />
+                      </label>
+                    )}
                     {!quote && (
                       <label>
                         {ar ? 'طريقة الدفع' : 'Payment method'}
@@ -306,6 +324,7 @@ export function GuestCheckout({
                       {ar ? 'ملاحظات (اختياري)' : 'Notes (optional)'}
                       <textarea name="notes" maxLength={500} />
                     </label>
+                    {quote && notice && <EnquiryPrivacyNotice locale={locale} notice={notice} />}
                     <button className="launch-primary" type="submit">
                       {busy
                         ? ar

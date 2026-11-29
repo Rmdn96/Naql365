@@ -1,3 +1,4 @@
+import { closeEnquiry } from '@/app/enquiry-actions';
 import Link from 'next/link';
 import { quoteQueue } from '@/domain/store/quote';
 import { createSupabaseServerClient } from '@/infrastructure/supabase/server';
@@ -29,7 +30,8 @@ export async function QuoteQueue({
           </h2>
           <p>
             {q.contact.full_name} · <bdi>{q.contact.phone}</bdi> · {q.contact.governorate} ·{' '}
-            {q.contact.area} · {q.contact.address}
+            {q.contact.area}
+            {q.contact.address && ' · ' + q.contact.address}
           </p>
           {q.contact.notes && <p>{q.contact.notes}</p>}
           <ul>
@@ -47,7 +49,9 @@ export async function QuoteQueue({
               {storeMoney(q.offer.total, locale)} · {ar ? 'النسخة' : 'Version'} {q.offer.version}
             </p>
           )}
-          {q.confirmed_at ? (
+          {q.enquiry_closed_at ? (
+            <p>{ar ? 'استفسار مغلق' : 'Closed enquiry'}</p>
+          ) : q.confirmed_at ? (
             <p>{ar ? 'سُجلت موافقة العميل على العرض' : 'Customer consent recorded'}</p>
           ) : (
             <>
@@ -62,7 +66,14 @@ export async function QuoteQueue({
                   name: ar ? item.content.title_ar : item.content.title_en,
                 }))}
               />
-              {q.offer && (
+              {q.contact.notice_version && (
+                <form action={closeEnquiry.bind(null, locale, 'store', q.id)}>
+                  <button className="button button--secondary" type="submit">
+                    {ar ? 'إغلاق الاستفسار' : 'Close enquiry'}
+                  </button>
+                </form>
+              )}
+              {q.offer && !q.contact.notice_version && (
                 <QuoteReviewForm
                   key={q.revision + '-consent'}
                   locale={locale}

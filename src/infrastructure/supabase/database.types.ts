@@ -3795,6 +3795,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      enquiry_intake_status: { Args: { p_channel: string }; Returns: Json }
+      submit_transport_enquiry: { Args: { p_request: string; p_payload: Json }; Returns: string }
+      transport_enquiry_queue: { Args: never; Returns: Json }
+      close_nonbinding_enquiry: { Args: { p_channel: string; p_id: string }; Returns: undefined }
       calculate_preliminary_price: {
         Args: {
           p_distance_km: number

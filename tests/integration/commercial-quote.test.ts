@@ -62,7 +62,8 @@ it('imports the commercial kit as drafts and isolates the reviewed quote workflo
       phone: '01012345678',
       governorate: 'GIZA',
       area: 'Test',
-      address: 'Synthetic address',
+      notice_version: '2026-11-enquiry-v1',
+      consent: true,
     };
     const items = [{ sku: 'SYNTHETIC', quantity: 2, revision: Number(listing.revision) }];
     const submit = async (patch = {}, line = items, requestId = key) =>
@@ -127,6 +128,12 @@ it('imports the commercial kit as drafts and isolates the reviewed quote workflo
     ).toEqual([{ n: 0 }]);
     await db.exec('update private.store_quote_launch set intake_enabled=true; set role anon');
     expect((await projection()).intake_enabled).toBe(true);
+    await expect(submit()).rejects.toMatchObject({ code: 'PT409' });
+    await db.exec(
+      `reset role; insert into private.enquiry_intake_authority values ('${org}', 'store', '2026-11-enquiry-v1',true,'isolated',now()+interval '1 day'); set role anon`,
+    );
+    await expect(submit({ consent: false })).rejects.toMatchObject({ code: 'PT409' });
+    await expect(submit({ address: 'Not required' })).rejects.toMatchObject({ code: '22023' });
     await expect(submit({ governorate: 'ALEXANDRIA' })).rejects.toMatchObject({ code: '22023' });
     await expect(submit({}, [{ ...items[0]!, quantity: 100 }])).rejects.toMatchObject({
       code: '22023',
@@ -168,14 +175,15 @@ it('imports the commercial kit as drafts and isolates the reviewed quote workflo
     await expect(
       db.query("select public.store_review_quote($1,0,p_confirmation=>'test')", [key]),
     ).rejects.toMatchObject({ code: 'PT409' });
-    await db.query(
-      "select public.store_review_quote($1,1,p_confirmation=>'Synthetic reviewed consent')",
-      [key],
-    );
-    expect((await queue())[0]?.confirmed_at).toBeTruthy();
+
     await expect(
-      db.query("select public.store_review_quote($1,2,p_confirmation=>'test')", [key]),
+      db.query("select public.store_review_quote($1,1,p_confirmation=>'No contract')", [key]),
     ).rejects.toMatchObject({ code: 'PT409' });
+    await db.query("select public.close_nonbinding_enquiry('store',$1)", [key]);
+    expect((await queue())[0]).toMatchObject({
+      enquiry_closed_at: expect.any(String),
+      confirmed_at: null,
+    });
     await db.exec('reset role');
     expect((await db.query('select count(*)::int n from private.store_payments')).rows[0]).toEqual({
       n: 0,

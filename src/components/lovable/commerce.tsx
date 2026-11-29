@@ -11,6 +11,7 @@ import { GuestCheckout } from '@/components/store/guest-checkout';
 import { storeMoney } from '@/i18n/store';
 import { quoteCopy, quoteSection } from '@/i18n/commercial-quote';
 import { marketContact } from '@/domain/markets/public-contact';
+import type { EnquiryNotice } from '@/domain/requests/enquiry';
 import { ContactLinks } from '@/components/shell/contact-links';
 import type { Locale, Market } from './types';
 
@@ -23,6 +24,7 @@ type Props = {
   categories: { slug: string; title: string; image?: string | undefined }[];
   available: boolean;
   quote?: boolean;
+  notice?: EnquiryNotice | null;
   catalogVisible?: boolean;
   review?: boolean;
   initialQuery?: string;
@@ -51,6 +53,7 @@ export function SourceCommerce({
   categories,
   available,
   quote = false,
+  notice: privacyNotice = null,
   catalogVisible = false,
   review = false,
   initialQuery = '',
@@ -117,7 +120,7 @@ export function SourceCommerce({
   if (children) body = children;
   else if (view === 'cart' || view === 'checkout')
     body = (
-      <GuestCheckout locale={locale} available={available} quote={quote}>
+      <GuestCheckout locale={locale} available={available} quote={quote} notice={privacyNotice}>
         {browsingOnly && <p role="status">{closedMessage}</p>}
       </GuestCheckout>
     );

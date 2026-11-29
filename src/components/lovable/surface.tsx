@@ -1,4 +1,5 @@
 import { quoteCatalog, quoteCategoryImages, quoteMode } from '@/infrastructure/store/quotes';
+import { enquiryStatus } from '@/infrastructure/requests/enquiry';
 import { catalogReview } from '@/infrastructure/store/catalog-review';
 import { SourceCommerce } from './commerce';
 import { storeShop, storeCategories } from '@/infrastructure/store/service';
@@ -30,6 +31,7 @@ export async function CommerceSurface({
 }) {
   if (quoteMode() && !children) {
     const catalog = await quoteCatalog();
+    const notice = catalog.intake_enabled ? await enquiryStatus('store') : null;
     const review =
       !catalog.intake_enabled && ['home', 'catalog', 'categories', 'product'].includes(view)
         ? await catalogReview()
@@ -97,7 +99,8 @@ export async function CommerceSurface({
         products={products}
         categories={categories}
         catalogVisible={catalog.enabled}
-        available={catalog.enabled && catalog.intake_enabled}
+        available={catalog.enabled && notice !== null}
+        notice={notice}
         review={review !== null}
         initialQuery={query.search ?? ''}
         initialCategory={category ?? 'all'}

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { isLocale } from '@/i18n/config';
 import { quotesDictionary, quoteStatusLabel } from '@/i18n/quotes';
+import { TransportEnquiryQueue } from '@/components/requests/transport-enquiry-queue';
 import { salesQueue } from '@/infrastructure/pricing/service';
 import { AppError } from '@/domain/shared/errors';
 import { Badge, EmptyState } from '@/components/ui/primitives';
@@ -31,6 +32,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
             : 'Review requests, complete manual pricing, and send the next quote with confidence.'
         }
       />
+      <TransportEnquiryQueue locale={locale} />
       <section className="staff-panel">
         <div className="staff-section-heading">
           <div>

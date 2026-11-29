@@ -13,6 +13,9 @@ import {
 import { getPublicEnv } from '@/infrastructure/config/public-env';
 import { createSupabaseServerClient } from '@/infrastructure/supabase/server';
 import { selectedPublicCountry } from '@/infrastructure/markets/public';
+import { enquiryStatus } from '@/infrastructure/requests/enquiry';
+import { publicCatalogue } from '@/infrastructure/markets/public';
+import { TransportEnquiryForm } from '@/components/requests/transport-enquiry-form';
 import { quickEntry } from '@/domain/requests/quick-entry';
 export const metadata = { robots: { index: false, follow: false } };
 export default async function Page({
@@ -24,7 +27,21 @@ export default async function Page({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  if (!transportIntakeEnabled()) {
+  const notice = await enquiryStatus('transport');
+  if (notice) {
+    const market = (await publicCatalogue()).find((m) => m.country === 'EG');
+    if (market)
+      return (
+        <TransportEnquiryForm
+          locale={locale}
+          notice={notice}
+          services={market.services}
+          pickup={market.cities.filter((c) => c.pickupEligible)}
+          delivery={market.cities.filter((c) => c.deliveryEligible)}
+        />
+      );
+  }
+  if (!transportIntakeEnabled() || commercialAdminOnly()) {
     const ar = locale === 'ar';
     return (
       <section className="container page narrow">
