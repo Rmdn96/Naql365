@@ -34,8 +34,8 @@ export function Header({
           <nav className="launch-main-nav" aria-label={ar ? 'التنقل الرئيسي' : 'Main navigation'}>
             <Link href={`/${locale}`}>{ar ? 'الرئيسية' : 'Home'}</Link>
             <Link href={`/${locale}#store-products`}>{ar ? 'المتجر' : 'Shop'}</Link>
-            <Link href={`/${locale}/request`} aria-label={ar ? 'طلب نقل' : 'Request transport'}>
-              {ar ? 'طلب نقل' : 'Transport'}
+            <Link href={`/${locale}/transport`} aria-label={ar ? 'خدمات النقل' : 'Moving services'}>
+              {ar ? 'خدمات النقل' : 'Transport'}
             </Link>
             <Link href={`/${locale}#contact`}>{ar ? 'تواصل' : 'Contact'}</Link>
           </nav>
@@ -59,7 +59,7 @@ export function Footer({ locale }: { locale: Locale }) {
         />
         <nav aria-label={locale === 'ar' ? 'روابط التذييل' : 'Footer links'}>
           <Link href={`/${locale}`}>{locale === 'ar' ? 'المتجر' : 'Shop'}</Link>
-          <Link href={`/${locale}/request`}>{locale === 'ar' ? 'النقل' : 'Transport'}</Link>
+          <Link href={`/${locale}/transport`}>{locale === 'ar' ? 'النقل' : 'Transport'}</Link>
           <TransportFooterLinks locale={locale} />
           <ContactLinks locale={locale} footer />
         </nav>

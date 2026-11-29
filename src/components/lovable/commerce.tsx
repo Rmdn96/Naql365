@@ -121,7 +121,16 @@ export function SourceCommerce({
   else if (view === 'cart' || view === 'checkout')
     body = (
       <GuestCheckout locale={locale} available={available} quote={quote} notice={privacyNotice}>
-        {browsingOnly && <p role="status">{closedMessage}</p>}
+        {browsingOnly && (
+          <div>
+            <p role="status">{closedMessage}</p>
+            {catalogVisible && (
+              <a href={'tel:+' + marketContact.EG.destination}>
+                {ar ? 'اتصل للاستفسار عن الأصناف والكميات' : 'Call about the items and quantities'}
+              </a>
+            )}
+          </div>
+        )}
       </GuestCheckout>
     );
   else if (view === 'product')

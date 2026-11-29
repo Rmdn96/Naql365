@@ -21,7 +21,11 @@ vi.mock('@/infrastructure/markets/public', () => ({
     ];
   },
 }));
-vi.mock('@/components/transport/route-scene', () => ({ TransportRouteScene: () => null }));
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+vi.mock('@/infrastructure/requests/enquiry', () => ({ enquiryStatus: async () => null }));
+vi.mock('@/infrastructure/config/server-env', () => ({
+  appUrl: () => new URL('https://naql365.com'),
+}));
 import TransportPage from '@/app/[locale]/transport/page';
 
 test('Transport visual frame is restricted to public and customer Transport route families', () => {

@@ -1,11 +1,10 @@
 import { availableMarkets } from '@/infrastructure/markets/service';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { isLocale } from '@/i18n/config';
 import { customerDictionary } from '@/i18n/customer';
 import { customerPage } from '@/infrastructure/requests/page-access';
 import { StartRequest } from '@/components/requests/wizard';
 import { GuestStart } from '@/components/guest/access';
-import { marketContact } from '@/domain/markets/public-contact';
 import {
   commercialAdminOnly,
   transportIntakeEnabled,
@@ -16,6 +15,7 @@ import { selectedPublicCountry } from '@/infrastructure/markets/public';
 import { enquiryStatus } from '@/infrastructure/requests/enquiry';
 import { publicCatalogue } from '@/infrastructure/markets/public';
 import { TransportEnquiryForm } from '@/components/requests/transport-enquiry-form';
+import { z } from 'zod';
 import { quickEntry } from '@/domain/requests/quick-entry';
 export const metadata = { robots: { index: false, follow: false } };
 export default async function Page({
@@ -27,6 +27,8 @@ export default async function Page({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
+  const query = await searchParams;
+  const selectedService = z.uuid().safeParse(query.service).data;
   const notice = await enquiryStatus('transport');
   if (notice) {
     const market = (await publicCatalogue()).find((m) => m.country === 'EG');
@@ -36,33 +38,26 @@ export default async function Page({
           locale={locale}
           notice={notice}
           services={market.services}
+          selectedService={
+            market.services.some((service) => service.id === selectedService)
+              ? selectedService
+              : undefined
+          }
           pickup={market.cities.filter((c) => c.pickupEligible)}
           delivery={market.cities.filter((c) => c.deliveryEligible)}
         />
       );
   }
   if (!transportIntakeEnabled() || commercialAdminOnly()) {
-    const ar = locale === 'ar';
-    return (
-      <section className="container page narrow">
-        <h1>{ar ? 'استفسر عن خدمات النقل' : 'Ask about transport services'}</h1>
-        <p>
-          {ar
-            ? 'للمعلومات العامة، يكفي ذكر نوع الخدمة ومنطقتي الاستلام والتسليم في القاهرة أو الجيزة. لا حاجة إلى اسم أو عنوان تفصيلي أو مستندات.'
-            : 'For general information, tell us the service and the pickup and delivery areas in Cairo or Giza. No name, street address or documents are needed.'}
-        </p>
-        <a className="button button--primary" href={'tel:+' + marketContact.EG.destination}>
-          {ar ? 'اتصل بنا' : 'Call us'}
-        </a>
-        <p>
-          {ar
-            ? 'استقبال طلبات النقل والحجز والتحصيل متوقف حاليًا.'
-            : 'Transport requests, bookings and payments are currently closed.'}
-        </p>
-      </section>
+    redirect(
+      '/' +
+        locale +
+        '/transport' +
+        (selectedService ? '?service=' + selectedService : '') +
+        '#enquire',
     );
   }
-  const preselection = quickEntry.safeParse(await searchParams).data;
+  const preselection = quickEntry.safeParse(query).data;
   const signedIn =
     !commercialAdminOnly() && getPublicEnv()
       ? (await (await createSupabaseServerClient()).auth.getUser()).data.user

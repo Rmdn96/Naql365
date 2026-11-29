@@ -57,10 +57,12 @@ for (const locale of ['ar', 'en'] as const) {
     );
     await expect(contact).toHaveAttribute('rel', /noopener/);
     await page
-      .getByRole('link', { name: locale === 'ar' ? 'طلب نقل' : 'Request transport', exact: true })
+      .getByRole('link', { name: locale === 'ar' ? 'خدمات النقل' : 'Moving services', exact: true })
       .filter({ visible: true })
       .first()
       .click();
+    await expect(page).toHaveURL(new RegExp('/' + locale + '/transport$'));
+    await page.locator('.move-hero a[href$="/request"]').click();
     await expect(page).toHaveURL(new RegExp('/' + locale + '/request$'));
     await expect(page.locator('#guest-country')).toHaveValue('EG');
     await expect(page.locator('input[type=password]')).toHaveCount(0);

@@ -22,7 +22,7 @@ for (const locale of ['ar', 'en'] as const) {
       );
     }
     await page.goto('/' + locale + '/transport');
-    await page.locator('.transport-hero a[href="/' + locale + '/guest"]').click();
+    await page.locator('#enquire a[href="/' + locale + '/guest"]').click();
     await expect(page).toHaveURL(new RegExp(`/${locale}/guest$`));
     await expect(page.locator('main').getByRole('alert')).toBeVisible();
     await expect(page.locator('main input')).toHaveCount(0);

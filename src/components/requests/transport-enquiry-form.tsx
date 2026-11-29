@@ -12,12 +12,14 @@ export function TransportEnquiryForm({
   locale,
   notice,
   services,
+  selectedService,
   pickup,
   delivery,
 }: {
   locale: Locale;
   notice: EnquiryNotice;
   services: Choice[];
+  selectedService?: string | undefined;
   pickup: Choice[];
   delivery: Choice[];
 }) {
@@ -104,7 +106,7 @@ export function TransportEnquiryForm({
             </label>
             <label>
               {ar ? 'الخدمة' : 'Service'}
-              <select name="service_id" defaultValue="" required>
+              <select name="service_id" defaultValue={selectedService ?? ''} required>
                 <option value="" disabled>
                   {ar ? 'اختر' : 'Choose'}
                 </option>

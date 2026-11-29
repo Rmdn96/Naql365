@@ -6,17 +6,17 @@ for (const locale of ['ar', 'en'] as const) {
     page,
   }) => {
     await page.goto(`/${locale}/transport`);
-    await expect(page.locator('.transport-hero h1')).toBeVisible();
-    await expect(page.locator('.transport-hero a').first()).toHaveAttribute(
+    await expect(page.locator('.move-hero h1')).toBeVisible();
+    await expect(page.locator('.move-hero a').first()).toHaveAttribute(
       'href',
       `/${locale}/request`,
     );
-    await expect(page.locator('.transport-hero a').nth(1)).toHaveAttribute(
+    await expect(page.locator('#enquire a[href$="/guest"]')).toHaveAttribute(
       'href',
       `/${locale}/guest`,
     );
-    await expect(page.locator('.transport-service-grid').first().locator('article')).toHaveCount(0);
-    await expect(page.locator('.transport-section [role=status]')).toBeVisible();
+    await expect(page.locator('.move-service-card')).toHaveCount(0);
+    await expect(page.locator('.move-section [role=status]')).toBeVisible();
     await expect(page.locator('.site-header, .site-footer')).toHaveCount(0);
     for (const theme of ['light', 'dark', 'system']) {
       await page
