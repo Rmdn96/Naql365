@@ -9,7 +9,7 @@ import { publicCatalogue, selectedPublicCountry } from '@/infrastructure/markets
 import { quoteCatalog, quoteMode } from '@/infrastructure/store/quotes';
 import { enquiryStatus } from '@/infrastructure/requests/enquiry';
 import { appUrl } from '@/infrastructure/config/server-env';
-import { marketContact, whatsappUrl } from '@/domain/markets/public-contact';
+import { marketContact, transportEnquiryWhatsAppUrl } from '@/domain/markets/public-contact';
 import { SourceImage } from '@/components/lovable/source-image';
 import { transportCopy, transportServices } from '@/components/transport/premium-copy';
 import '@/styles/transport-premium.css';
@@ -74,7 +74,10 @@ export default async function TransportPage({
   const quote = notice ? t.quote : t.enquire;
   const serviceHref = (id: string) => request + '?service=' + encodeURIComponent(id);
   const phone = 'tel:+' + marketContact.EG.destination;
-  const whatsapp = whatsappUrl('EG', locale);
+  const whatsapp = transportEnquiryWhatsAppUrl(
+    locale,
+    country === 'EG' ? selected?.[name] : undefined,
+  );
   const intro = country === 'EG' ? t.intro : t.coverageNote;
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const origin = appUrl().origin;

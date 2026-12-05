@@ -14,6 +14,7 @@ import type { EnquiryNotice } from '@/domain/requests/enquiry';
 import type { Locale } from '@/i18n/config';
 import { quoteCopy } from '@/i18n/commercial-quote';
 import { storeMoney } from '@/i18n/store';
+import { storeEnquiryWhatsAppUrl } from '@/domain/markets/public-contact';
 
 export function GuestCheckout({
   locale,
@@ -21,12 +22,14 @@ export function GuestCheckout({
   quote = false,
   children,
   notice = null,
+  manualEnquiry = false,
 }: {
   locale: Locale;
   available: boolean;
   quote?: boolean;
   children?: ReactNode;
   notice?: EnquiryNotice | null;
+  manualEnquiry?: boolean;
 }) {
   const ar = locale === 'ar';
   const hydrated = useHydrated();
@@ -35,6 +38,10 @@ export function GuestCheckout({
   const modeMatches = lines.every((line) =>
     quote ? line.unitMinor === null && line.sku && line.revision : line.unitMinor !== null,
   );
+  const whatsapp =
+    quote && manualEnquiry && modeMatches && !pendingRequest
+      ? storeEnquiryWhatsAppUrl(locale, lines)
+      : null;
   const sending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -240,6 +247,18 @@ export function GuestCheckout({
                     ? 'التوصيل داخل القاهرة والجيزة. نؤكد رسوم التوصيل والإجمالي النهائي معك قبل تجهيز الطلب أو طلب التحويل.'
                     : 'Delivery in Cairo and Giza. We will confirm the delivery fee and final total with you before preparing your order or requesting a transfer.'}
                 </p>
+                {whatsapp && (
+                  <section className="stack" aria-label={ar ? 'استفسار عن السلة' : 'Cart enquiry'}>
+                    <a className="button button--primary" href={whatsapp} rel="noreferrer">
+                      {ar ? 'استفسر عن سعر السلة على واتساب' : 'Ask for a cart quote on WhatsApp'}
+                    </a>
+                    <p>
+                      {ar
+                        ? 'راجع الأصناف والكميات قبل إرسال الرسالة. لا ترسل عنوانًا تفصيليًا أو بيانات دفع.'
+                        : 'Review the items and quantities before sending. Do not share a street address or payment details.'}
+                    </p>
+                  </section>
+                )}
               </section>
               {canSubmit && modeMatches ? (
                 <form id="guest-checkout" method="post" onSubmit={submit}>
@@ -338,7 +357,7 @@ export function GuestCheckout({
                     </button>
                   </fieldset>
                 </form>
-              ) : (
+              ) : !whatsapp ? (
                 <p role="status">
                   {!modeMatches
                     ? ar
@@ -350,7 +369,7 @@ export function GuestCheckout({
                         ? 'الشراء متوقف حاليًا.'
                         : 'Purchasing is currently unavailable.'}
                 </p>
-              )}
+              ) : null}
             </div>
           )}
         </>
