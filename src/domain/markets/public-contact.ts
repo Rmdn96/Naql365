@@ -38,3 +38,34 @@ export function whatsappUrl(
       : 'Hello, I am contacting you from Naql365 and need help with a transport service.';
   return `https://wa.me/${contact.destination}?text=${encodeURIComponent(message)}`;
 }
+
+type EnquiryLocale = 'ar' | 'en';
+type PublicBasketLine = { name: Record<EnquiryLocale, string>; quantity: number };
+
+function publicLabel(label: string) {
+  return label.toWellFormed().replace(/\s+/gu, ' ').trim().slice(0, 120).toWellFormed();
+}
+
+function egyptEnquiryLink(message: string) {
+  return `https://wa.me/${marketContact.EG.destination}?text=${encodeURIComponent(message)}`;
+}
+
+export function storeEnquiryWhatsAppUrl(locale: EnquiryLocale, lines: readonly PublicBasketLine[]) {
+  if (!lines.length) return null;
+  const intro =
+    locale === 'ar'
+      ? 'مرحبًا، أود الاستفسار عن السعر والتوفر للأصناف التالية من نقل 365:'
+      : 'Hello, I would like a price and availability quote for these Naql365 items:';
+  const items = lines.map(({ name, quantity }) => `- ${publicLabel(name[locale])} × ${quantity}`);
+  return egyptEnquiryLink([intro, ...items].join('\n'));
+}
+
+export function transportEnquiryWhatsAppUrl(locale: EnquiryLocale, serviceName?: string) {
+  if (!serviceName) return whatsappUrl('EG', locale);
+  const name = publicLabel(serviceName);
+  const message =
+    locale === 'ar'
+      ? `مرحبًا، أود الاستفسار عن عرض سعر لخدمة «${name}» من نقل 365.`
+      : `Hello, I would like a quote for the Naql365 service: ${name}.`;
+  return egyptEnquiryLink(message);
+}

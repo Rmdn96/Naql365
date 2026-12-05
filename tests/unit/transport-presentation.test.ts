@@ -83,3 +83,30 @@ test('catalogue errors propagate rather than fabricating available services', as
     fixture.fail = false;
   }
 });
+
+test.each([
+  ['ar', 'نقل تجريبي'],
+  ['en', 'Approved Egypt service'],
+] as const)(
+  'prefills WhatsApp from the selected Egyptian catalogue service (%s)',
+  async (locale, name) => {
+    fixture.country = 'EG';
+    const render = async (service: string) =>
+      renderToStaticMarkup(
+        await TransportPage({
+          params: Promise.resolve({ locale }),
+          searchParams: Promise.resolve({ service }),
+        }),
+      );
+    const whatsappText = (html: string) =>
+      [...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map((match) =>
+        new URL(match[1]!).searchParams.get('text'),
+      );
+    const selectedMessages = whatsappText(await render('eg'));
+    expect(selectedMessages).toHaveLength(2);
+    for (const message of selectedMessages) expect(message).toContain(name);
+    for (const message of whatsappText(await render('not-in-catalogue')))
+      expect(message).not.toContain('not-in-catalogue');
+    expect(await render('eg')).not.toContain('name="phone"');
+  },
+);

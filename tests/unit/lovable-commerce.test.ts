@@ -5,6 +5,22 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   usePathname: () => '/en',
 }));
+const basket = vi.hoisted(() => ({
+  lines: [] as {
+    id: string;
+    slug: string;
+    name: { ar: string; en: string };
+    unitMinor: null;
+    sku: string;
+    revision: number;
+    quantity: number;
+  }[],
+  pending: false,
+}));
+vi.mock('@/components/store/guest-basket', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/components/store/guest-basket')>()),
+  useGuestBasket: () => basket,
+}));
 import { SourceCommerce } from '@/components/lovable/commerce';
 import type { CatalogProduct } from '@/components/lovable/adapter';
 const product: CatalogProduct = {
@@ -113,7 +129,9 @@ it.each(['ar', 'en'] as const)('displays approved products in %s with intake clo
     expect(html).toContain(product.name[locale]);
     expect(html).toContain(locale === 'ar' ? 'السعر عند الاستفسار' : 'Price on request');
     expect(html).toContain(
-      locale === 'ar' ? 'استقبال طلبات عروض الأسعار مغلق' : 'Quote requests are currently closed',
+      locale === 'ar'
+        ? 'الطلب الإلكتروني غير متاح حاليًا'
+        : 'Online ordering is currently unavailable',
     );
     expect(html).toContain(locale === 'ar' ? 'أضف إلى السلة' : 'Add to cart');
   }
@@ -121,6 +139,58 @@ it.each(['ar', 'en'] as const)('displays approved products in %s with intake clo
   const cart = render('cart');
   expect(cart).not.toContain('name="phone"');
   expect(cart).toContain(
-    locale === 'ar' ? 'استقبال طلبات عروض الأسعار مغلق' : 'Quote requests are currently closed',
+    locale === 'ar'
+      ? 'الطلب الإلكتروني غير متاح حاليًا'
+      : 'Online ordering is currently unavailable',
   );
 });
+
+it.each(['ar', 'en'] as const)(
+  'offers manual cart enquiry without reopening checkout (%s)',
+  (locale) => {
+    basket.lines = [
+      {
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        unitMinor: null,
+        sku: 'BOX-001',
+        revision: 1,
+        quantity: 3,
+      },
+    ];
+    const render = (catalogVisible: boolean, available = false) =>
+      renderToStaticMarkup(
+        createElement(SourceCommerce, {
+          initialLocale: locale,
+          initialMarket: 'EG',
+          view: 'cart',
+          products: [],
+          categories: [],
+          quote: true,
+          available,
+          notice: available ? { version: '2026-11-enquiry-v1', consentRequired: true } : null,
+          catalogVisible,
+        }),
+      );
+    try {
+      const button =
+        locale === 'ar' ? 'استفسر عن سعر السلة على واتساب' : 'Ask for a cart quote on WhatsApp';
+      const html = render(true);
+      expect(html).toContain(button);
+      expect(html).toContain(encodeURIComponent(`- ${product.name[locale]} × 3`));
+      expect(html).not.toContain('name="phone"');
+      const open = render(true, true);
+      expect(open).toContain(button);
+      expect(open).toContain('name="phone"');
+      expect(open).toContain('name="consent"');
+      expect(open).not.toContain('name="address"');
+      expect(render(false)).not.toContain(button);
+      basket.pending = true;
+      expect(render(true)).not.toContain(button);
+    } finally {
+      basket.lines = [];
+      basket.pending = false;
+    }
+  },
+);

@@ -89,9 +89,12 @@ export function SourceCommerce({
   );
   const browsingOnly = quote && !available;
   const displayProducts = available || catalogVisible || review;
-  const closedMessage = ar
-    ? 'التوريد عند الطلب. تُؤكد المواصفات والتوفر عند الطلب. استقبال طلبات عروض الأسعار مغلق حاليًا.'
-    : 'Items are sourced on request. Specifications and availability are confirmed on enquiry. Quote requests are currently closed.';
+  const manualEnquiry = quote && catalogVisible && !review;
+  const closedMessage = manualEnquiry
+    ? ar
+      ? 'التوريد عند الطلب. يمكنك الاستفسار بالاتصال أو واتساب. الطلب الإلكتروني غير متاح حاليًا.'
+      : 'Items are sourced on request. Enquiries are open by phone or WhatsApp. Online ordering is currently unavailable.'
+    : quoteCopy.ui.unavailable[locale];
   const groups = [
     products.filter((p) => p.category !== 'kit'),
     products.filter((p) => p.category === 'kit'),
@@ -120,7 +123,13 @@ export function SourceCommerce({
   if (children) body = children;
   else if (view === 'cart' || view === 'checkout')
     body = (
-      <GuestCheckout locale={locale} available={available} quote={quote} notice={privacyNotice}>
+      <GuestCheckout
+        locale={locale}
+        available={available}
+        quote={quote}
+        notice={privacyNotice}
+        manualEnquiry={manualEnquiry}
+      >
         {browsingOnly && (
           <div>
             <p role="status">{closedMessage}</p>
