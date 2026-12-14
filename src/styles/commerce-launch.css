@@ -822,16 +822,16 @@
   font-size: clamp(0.78rem, 1.6vw, 0.92rem);
 }
 /* Section rhythm below the hero. */
-.launch-steps {
+.launch-store-steps {
   padding: clamp(0.9rem, 2.2vw, 1.6rem);
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--theme-brand) 6%, var(--theme-surface));
 }
-.launch-steps h2 {
+.launch-store-steps h2 {
   margin: 0 0 0.8rem;
   font-size: clamp(1.1rem, 2.3vw, 1.65rem);
 }
-.launch-steps ol {
+.launch-store-steps ol {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
@@ -839,12 +839,12 @@
   padding: 0;
   list-style: none;
 }
-.launch-steps li {
+.launch-store-steps li {
   display: grid;
   gap: 0.25rem;
   align-content: start;
 }
-.launch-steps li > span {
+.launch-store-steps li > span {
   display: grid;
   place-items: center;
   inline-size: 1.9rem;
@@ -854,16 +854,16 @@
   color: var(--theme-on-brand);
   font-weight: 700;
 }
-.launch-steps li > strong {
+.launch-store-steps li > strong {
   color: var(--theme-text-primary);
 }
-.launch-steps li > p {
+.launch-store-steps li > p {
   margin: 0;
   color: var(--theme-text-secondary);
 }
 @media (max-width: 767px) {
   .launch-trust,
-  .launch-steps ol {
+  .launch-store-steps ol {
     grid-template-columns: minmax(0, 1fr);
   }
 }

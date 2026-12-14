@@ -288,7 +288,7 @@ export function SourceCommerce({
           </li>
         </ul>
         {!initialCategory && !initialQuery && (
-          <section className="launch-steps" aria-labelledby="store-steps">
+          <section className="launch-store-steps" aria-labelledby="store-steps">
             <h2 id="store-steps">{ar ? 'كيف تعمل الخدمة؟' : 'How it works'}</h2>
             <ol>
               <li>
