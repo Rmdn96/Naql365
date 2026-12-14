@@ -53,7 +53,7 @@ for (const locale of ['ar', 'en'] as const) {
     await expect(page.locator('option[value="SA"]')).toHaveCount(0);
     await expect(contact).toHaveAttribute(
       'href',
-      'https://wa.me/201009402374?text=' + encodeURIComponent(message),
+      'https://wa.me/201212806242?text=' + encodeURIComponent(message),
     );
     await expect(contact).toHaveAttribute('rel', /noopener/);
     await page

@@ -13,7 +13,7 @@ export type PublicCountry = z.infer<typeof publicCountry>;
 // Intentionally public contact configuration. Payment destinations are never read here.
 export const marketContact = {
   SA: { display: '0558985250', destination: '966558985250' },
-  EG: { display: '01009402374', destination: '201009402374' },
+  EG: { display: '01212806242', destination: '201212806242' },
 } as const satisfies Record<PublicCountry, { display: string; destination: string }>;
 
 const requestReference = z

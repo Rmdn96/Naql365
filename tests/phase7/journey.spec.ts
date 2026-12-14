@@ -186,7 +186,7 @@ for (const country of ['SA', 'EG'] as const)
       const link = page.locator('main a[data-market-country]');
       const href = await link.getAttribute('href');
       expect(href?.includes(journey.token)).toBe(false);
-      expect(new URL(href!).pathname).toBe(country === 'SA' ? '/966558985250' : '/201009402374');
+      expect(new URL(href!).pathname).toBe(country === 'SA' ? '/966558985250' : '/201212806242');
       expect(
         (
           await admin

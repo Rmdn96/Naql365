@@ -10,7 +10,7 @@ import { createGuestSecret } from '@/infrastructure/guest/secret';
 test('public contact follows country independently of language', () => {
   for (const locale of ['ar', 'en'] as const) {
     expect(new URL(whatsappUrl('SA', locale)).pathname).toBe('/966558985250');
-    expect(new URL(whatsappUrl('EG', locale)).pathname).toBe('/201009402374');
+    expect(new URL(whatsappUrl('EG', locale)).pathname).toBe('/201212806242');
     expect(
       new URL(whatsappUrl('EG', locale, 'N365-202609-000125')).searchParams.get('text'),
     ).toContain('N365-202609-000125');
@@ -52,7 +52,7 @@ test('cart enquiry includes only localized product names and quantities', () => 
   ];
   for (const locale of ['ar', 'en'] as const) {
     const link = new URL(storeEnquiryWhatsAppUrl(locale, lines)!);
-    expect(link.origin + link.pathname).toBe('https://wa.me/201009402374');
+    expect(link.origin + link.pathname).toBe('https://wa.me/201212806242');
     const message = link.searchParams.get('text');
     expect(message).toContain(`- ${lines[0]!.name[locale]} × 2`);
     expect(message).toContain(`- ${lines[1]!.name[locale]} × 7`);
@@ -69,7 +69,7 @@ test('transport enquiry includes the selected service and keeps the generic fall
   ] as const) {
     expect(transportEnquiryWhatsAppUrl(locale)).toBe(whatsappUrl('EG', locale));
     const link = new URL(transportEnquiryWhatsAppUrl(locale, name));
-    expect(link.pathname).toBe('/201009402374');
+    expect(link.pathname).toBe('/201212806242');
     expect(link.searchParams.get('text')).toContain(name);
     expect([...link.searchParams.keys()]).toEqual(['text']);
   }

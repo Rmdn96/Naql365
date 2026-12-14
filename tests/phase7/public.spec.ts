@@ -20,7 +20,7 @@ for (const locale of ['ar', 'en'] as const) {
       await page.getByLabel(t.country).selectOption(country);
       await expect(page.locator('.floating-contact')).toHaveAttribute(
         'href',
-        new RegExp(`^https://wa.me/${country === 'SA' ? '966558985250' : '201009402374'}\\?`),
+        new RegExp(`^https://wa.me/${country === 'SA' ? '966558985250' : '201212806242'}\\?`),
       );
       for (const width of [360, 390, 768, 1280, 1440]) {
         await page.setViewportSize({ width, height: 900 });
