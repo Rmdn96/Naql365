@@ -84,7 +84,7 @@ export function SourceCommerce({
   const addButton = (p: CatalogProduct) => (
     <Button variant="transport" onClick={() => add(p)}>
       <ShoppingCart size={16} />
-      {ar ? 'أضف إلى السلة' : 'Add to cart'}
+      {quote ? (ar ? 'اطلب عرض سعر' : 'Request a quote') : ar ? 'أضف إلى السلة' : 'Add to cart'}
     </Button>
   );
   const browsingOnly = quote && !available;
@@ -272,6 +272,55 @@ export function SourceCommerce({
             <small className="packing-caption">{ar ? 'صورة توضيحية' : 'Illustration'}</small>
           </div>
         </header>
+        <ul className="launch-trust">
+          <li>
+            <strong>{ar ? 'توصيل داخل القاهرة والجيزة' : 'Delivery in Cairo and Giza'}</strong>
+          </li>
+          <li>
+            <strong>{ar ? 'نرد على استفساراتك طوال اليوم' : 'Enquiries answered all day'}</strong>
+          </li>
+          <li>
+            <strong>
+              {ar
+                ? 'الدفع عند الاستلام أو تحويل أو فودافون كاش أو إنستاباي'
+                : 'Pay on delivery, by transfer, Vodafone Cash or InstaPay'}
+            </strong>
+          </li>
+        </ul>
+        {!initialCategory && !initialQuery && (
+          <section className="launch-store-steps" aria-labelledby="store-steps">
+            <h2 id="store-steps">{ar ? 'كيف تعمل الخدمة؟' : 'How it works'}</h2>
+            <ol>
+              <li>
+                <span aria-hidden="true">1</span>
+                <strong>{ar ? 'اطلب' : 'Ask'}</strong>
+                <p>
+                  {ar
+                    ? 'أضف الأصناف إلى السلة أو أرسل تفاصيل النقل.'
+                    : 'Add the items to your cart or send your move details.'}
+                </p>
+              </li>
+              <li>
+                <span aria-hidden="true">2</span>
+                <strong>{ar ? 'نراجع ونرسل السعر' : 'We review and reply'}</strong>
+                <p>
+                  {ar
+                    ? 'نراجع طلبك ونرد عليك بعرض سعر غير ملزم.'
+                    : 'We check your request and reply with a non-binding estimate.'}
+                </p>
+              </li>
+              <li>
+                <span aria-hidden="true">3</span>
+                <strong>{ar ? 'نؤكد ونسلّم' : 'Confirm and deliver'}</strong>
+                <p>
+                  {ar
+                    ? 'نتفق على الإجمالي وموعد التوصيل قبل التجهيز.'
+                    : 'We agree the total and the delivery time before preparation.'}
+                </p>
+              </li>
+            </ol>
+          </section>
+        )}
         {categories.length > 0 && (
           <nav
             id="store-category"

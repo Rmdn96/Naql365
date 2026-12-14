@@ -261,7 +261,7 @@
   outline-offset: 2px;
 }
 .launch-store .cm-product-photo {
-  aspect-ratio: 1.38;
+  aspect-ratio: 4 / 3;
   border-block-end: 1px solid var(--theme-border);
 }
 .launch-store .cm-product-photo:hover img {
@@ -670,7 +670,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1.6;
+  aspect-ratio: 4 / 3;
   background: #eff5fa;
 }
 .launch-store .catalog-shelf .cm-product-photo img {
@@ -798,5 +798,72 @@
   }
   .launch-store .launch-category-images a {
     scroll-margin-inline: 1rem;
+  }
+}
+
+/* Trust strip under the hero. */
+.launch-trust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.launch-trust li {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--radius);
+  background: var(--theme-surface-muted);
+  color: var(--theme-text-primary);
+  font-size: clamp(0.78rem, 1.6vw, 0.92rem);
+}
+/* Section rhythm below the hero. */
+.launch-store-steps {
+  padding: clamp(0.9rem, 2.2vw, 1.6rem);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--theme-brand) 6%, var(--theme-surface));
+}
+.launch-store-steps h2 {
+  margin: 0 0 0.8rem;
+  font-size: clamp(1.1rem, 2.3vw, 1.65rem);
+}
+.launch-store-steps ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.launch-store-steps li {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+}
+.launch-store-steps li > span {
+  display: grid;
+  place-items: center;
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+  border-radius: 999px;
+  background: var(--theme-brand);
+  color: var(--theme-on-brand);
+  font-weight: 700;
+}
+.launch-store-steps li > strong {
+  color: var(--theme-text-primary);
+}
+.launch-store-steps li > p {
+  margin: 0;
+  color: var(--theme-text-secondary);
+}
+@media (max-width: 767px) {
+  .launch-trust,
+  .launch-store-steps ol {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
