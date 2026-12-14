@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import seo from '@/i18n/commercial-quote-seo.json';
 import { quoteCatalog, quoteMode } from '@/infrastructure/store/quotes';
 import { CommerceSurface } from '@/components/lovable/surface';
 import { notFound, redirect } from 'next/navigation';
@@ -12,8 +13,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const hidden = { robots: { index: false, follow: false } };
   const { locale, path } = await params;
-  if (!quoteMode() || !isLocale(locale) || path?.[0] !== 'products' || path.length !== 2)
-    return hidden;
+  if (!quoteMode() || !isLocale(locale)) return hidden;
+  // Without its own title the cart inherits the internal platform title from the
+  // root layout, so it carries the public storefront title instead.
+  if (path?.[0] === 'cart' && path.length === 1)
+    return { ...hidden, title: { absolute: seo.home[locale].title } };
+  if (path?.[0] !== 'products' || path.length !== 2) return hidden;
   const catalog = await quoteCatalog();
   const product = catalog.enabled && catalog.items.find((item) => item.slug === path[1]);
   if (!product) return hidden;
