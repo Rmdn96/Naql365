@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowRight, Check, MapPin, Phone } from 'lucide-react';
+import { packingBoxes, packingBoxesPath } from '@/i18n/packing-boxes';
 import { isLocale } from '@/i18n/config';
 import { publicCatalogue, selectedPublicCountry } from '@/infrastructure/markets/public';
 import { quoteCatalog, quoteMode } from '@/infrastructure/store/quotes';
@@ -240,6 +241,11 @@ export default async function TransportPage({
           <Link className="button button--primary" href={'/' + locale + '#store-products'}>
             {t.browse}
           </Link>
+          {catalogue && (
+            <Link className="button button--secondary" href={'/' + locale + packingBoxesPath}>
+              {packingBoxes[locale].link}
+            </Link>
+          )}
           <Link className="button button--secondary" href={'/' + locale + '/store/cart'}>
             {t.cart}
           </Link>

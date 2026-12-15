@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { TransportFooterLinks } from '@/components/transport/footer-links';
 import { LocaleLink } from './locale-link';
 import { dictionary } from '@/i18n/dictionaries';
+import { packingBoxes, packingBoxesPath } from '@/i18n/packing-boxes';
+import { quoteMode } from '@/infrastructure/store/quotes';
 import type { Locale } from '@/i18n/config';
 import { BrandLink } from './brand-link';
 import { ThemeControl } from './theme-control';
@@ -59,6 +61,9 @@ export function Footer({ locale }: { locale: Locale }) {
         />
         <nav aria-label={locale === 'ar' ? 'روابط التذييل' : 'Footer links'}>
           <Link href={`/${locale}`}>{locale === 'ar' ? 'المتجر' : 'Shop'}</Link>
+          {quoteMode() && (
+            <Link href={`/${locale}${packingBoxesPath}`}>{packingBoxes[locale].link}</Link>
+          )}
           <Link href={`/${locale}/transport`}>{locale === 'ar' ? 'النقل' : 'Transport'}</Link>
           <TransportFooterLinks locale={locale} />
           <ContactLinks locale={locale} footer />
