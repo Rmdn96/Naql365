@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Package, ShoppingCart, Truck } from 'lucide-react';
+import { MessageCircle, Package, ShoppingCart, Truck, Wallet } from 'lucide-react';
 import { DesignFoundation } from '@/components/design-system/foundation';
 import { SourceImage } from './source-image';
 import { Button } from './button';
@@ -267,19 +267,21 @@ export function SourceCommerce({
               }
               preload
               fill
-              sizes="(max-width: 767px) 94vw, (max-width: 1300px) 49vw, 650px"
+              sizes="(max-width: 767px) calc(100vw - 3rem), (max-width: 1300px) 49vw, 650px"
             />
-            <small className="packing-caption">{ar ? 'صورة توضيحية' : 'Illustration'}</small>
           </div>
         </header>
         <ul className="launch-trust">
           <li>
+            <Truck size={18} aria-hidden="true" />
             <strong>{ar ? 'توصيل داخل القاهرة والجيزة' : 'Delivery in Cairo and Giza'}</strong>
           </li>
           <li>
+            <MessageCircle size={18} aria-hidden="true" />
             <strong>{ar ? 'نرد على استفساراتك طوال اليوم' : 'Enquiries answered all day'}</strong>
           </li>
           <li>
+            <Wallet size={18} aria-hidden="true" />
             <strong>
               {ar
                 ? 'الدفع عند الاستلام أو تحويل أو فودافون كاش أو إنستاباي'

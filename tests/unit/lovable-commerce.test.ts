@@ -133,7 +133,7 @@ it.each(['ar', 'en'] as const)('displays approved products in %s with intake clo
         ? 'الطلب الإلكتروني غير متاح حاليًا'
         : 'Online ordering is currently unavailable',
     );
-    expect(html).toContain(locale === 'ar' ? 'أضف إلى السلة' : 'Add to cart');
+    expect(html).toContain(locale === 'ar' ? 'اطلب عرض سعر' : 'Request a quote');
   }
   expect(render('home')).toContain('/' + locale + '/store/products/' + product.slug);
   const cart = render('cart');
@@ -192,5 +192,33 @@ it.each(['ar', 'en'] as const)(
       basket.lines = [];
       basket.pending = false;
     }
+  },
+);
+
+it.each(['ar', 'en'] as const)(
+  'renders the unified storefront hero without a badge (%s)',
+  (locale) => {
+    const html = renderToStaticMarkup(
+      createElement(SourceCommerce, {
+        initialLocale: locale,
+        initialMarket: 'EG',
+        view: 'home',
+        products: [product],
+        categories: [],
+        available: false,
+        quote: true,
+        catalogVisible: true,
+      }),
+    );
+    const hero = html.match(/<header class="launch-intro">([\s\S]+?)<\/header>/)?.[1];
+    expect(hero).toBeDefined();
+    expect(hero).toContain('launch-intro-copy');
+    expect(hero).toContain('href="#store-products"');
+    expect(hero).toContain(`href="/${locale}/transport"`);
+    expect(hero).toContain('packing-studio.webp');
+    expect(hero).toContain(locale === 'ar' ? 'مشهد توضيحي' : 'Illustrative scene');
+    expect(hero).not.toMatch(/packing-caption|صورة توضيحية|>Illustration</);
+    const trust = html.match(/<ul class="launch-trust">([\s\S]+?)<\/ul>/)?.[1];
+    expect(trust?.match(/aria-hidden="true"/g)).toHaveLength(3);
   },
 );

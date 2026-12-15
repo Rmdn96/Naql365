@@ -129,13 +129,15 @@
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   align-items: center;
-  gap: clamp(1rem, 3vw, 3.5rem);
-  padding: clamp(0.8rem, 2vw, 1.75rem);
+  gap: clamp(1rem, 2.5vw, 3rem);
+  padding: clamp(0.85rem, 2vw, 1.75rem);
+  border: 1px solid color-mix(in srgb, var(--theme-brand) 18%, var(--theme-border));
   border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-brand) 8%, transparent);
   background: linear-gradient(
     115deg,
-    var(--theme-surface),
-    color-mix(in srgb, var(--theme-brand) 8%, var(--theme-surface))
+    color-mix(in srgb, var(--theme-brand) 7%, var(--theme-surface)),
+    color-mix(in srgb, var(--theme-brand) 12%, var(--theme-surface))
   );
   color: var(--theme-text-primary);
 }
@@ -158,20 +160,10 @@
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
 }
 .launch-intro-image img {
-  object-fit: contain;
-}
-.packing-caption {
-  position: absolute;
-  inset-inline-end: 0.5rem;
-  inset-block-end: 0.5rem;
-  padding: 0.12rem 0.45rem;
-  border-radius: 0.35rem;
-  color: #fff;
-  background: rgb(15 23 42 / 82%);
-  font-size: 0.75rem;
+  object-fit: cover;
 }
 .packing-actions {
   display: flex;
@@ -763,26 +755,33 @@
 @media (max-width: 767px) {
   .launch-store .launch-intro {
     grid-template-columns: 1fr;
-    gap: 0.8rem;
+    gap: 0.625rem;
     padding: 0.75rem;
   }
   .launch-intro-copy {
-    padding-inline: 0.15rem;
+    padding-inline: 0;
+  }
+  .launch-store .launch-intro h1 {
+    max-inline-size: 22ch;
+    font-size: clamp(1.55rem, 6.7vw, 2.15rem);
+    line-height: 1.2;
   }
   .launch-store .launch-intro p {
-    margin-block: 0.35rem 0.65rem;
+    margin-block: 0.3rem 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
   }
   .packing-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
+    gap: 0.375rem;
   }
   .launch-intro-link {
     inline-size: 100%;
   }
   .launch-intro-image {
-    width: min(100%, 29rem);
-    justify-self: center;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
   }
 
   .launch-store .launch-category-images {
@@ -805,21 +804,29 @@
 .launch-trust {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.5rem;
+  column-gap: 0.6rem;
   margin: 0;
-  padding: 0;
+  padding: 0.25rem 0.75rem;
   list-style: none;
+  border: 1px solid var(--theme-border);
+  border-radius: var(--radius);
+  background: var(--theme-surface);
 }
 .launch-trust li {
   display: flex;
   align-items: center;
-  min-block-size: 44px;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--theme-border);
-  border-radius: var(--radius);
-  background: var(--theme-surface-muted);
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.45rem 0.2rem;
   color: var(--theme-text-primary);
   font-size: clamp(0.78rem, 1.6vw, 0.92rem);
+}
+.launch-trust li svg {
+  flex: none;
+  color: var(--theme-brand);
+}
+.launch-trust li strong {
+  font-weight: 600;
 }
 /* Section rhythm below the hero. */
 .launch-store-steps {
@@ -865,5 +872,8 @@
   .launch-trust,
   .launch-store-steps ol {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .launch-trust li + li {
+    border-block-start: 1px solid var(--theme-border);
   }
 }
